@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - Smart Campus'">Smart Campus</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <!-- Add FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        function openRegistrationModal(eventId, eventTitle) {
+            // Check if user is authenticated (this is a simple client-side check, server will also validate)
+            const isAuthenticated = document.body.dataset.authenticated === 'true';
+            
+            if (!isAuthenticated) {
+                window.location.href = '/login';
+                return;
+            }
+
+            document.getElementById('modalEventId').value = eventId;
+            document.getElementById('modalEventTitle').innerText = eventTitle;
+            document.getElementById('registrationModal').classList.add('active');
+        }
+
+        function closeRegistrationModal() {
+            document.getElementById('registrationModal').classList.remove('active');
+        }
+
+        async function submitRegistration(event) {
+            event.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerText = 'Registering...';
+
+            const payload = {
+                event: { id: document.getElementById('modalEventId').value }
+            };
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.text();
+                
+                if(response.ok) {
+                    alert(result);
+                    closeRegistrationModal();
+                } else {
+                    alert('Error: ' + result);
+                }
+            } catch (error) {
+                alert('Request failed');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Confirm Registration';
+            }
+        }
+    </script>
+</head>
+<body th:data-authenticated="${#authorization.expression('isAuthenticated()')}">
+
+    <nav th:fragment="navbar" class="navbar">
+        <a th:href="@{/}" class="nav-brand">
+            <i class="fa-solid fa-graduation-cap"></i> SmartCampus
+        </a>
+        <div class="nav-links">
+            <a th:href="@{/}" class="nav-item">Upcoming Events</a>
+            
+            <th:block sec:authorize="isAuthenticated()">
+                <a th:href="@{/my-registrations}" class="nav-item">My Registrations</a>
+                <a th:if="${#authorization.expression('hasAuthority(''ROLE_ADMIN'')')}" th:href="@{/admin/dashboard}" class="nav-item">Admin Dashboard</a>
+                <span class="user-info">
+                    <i class="fa-solid fa-circle-user"></i> 
+                    <span sec:authentication="name">User</span>
+                </span>
+                <form th:action="@{/logout}" method="post" style="display:inline;">
+                    <button type="submit" class="auth-btn auth-btn-danger">
+                        <i class="fa-solid fa-sign-out-alt"></i> Logout
+                    </button>
+                </form>
+            </th:block>
+            
+            <th:block sec:authorize="!isAuthenticated()">
+                <a th:href="@{/login}" class="nav-item">Login</a>
+                <a th:href="@{/signup}" class="auth-btn">
+                    <i class="fa-solid fa-user-plus"></i> Sign Up
+                </a>
+            </th:block>
+        </div>
+    </nav>
+
+</body>
+</html>

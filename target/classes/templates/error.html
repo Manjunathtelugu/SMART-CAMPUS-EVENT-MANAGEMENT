@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Error')}"></head>
+<body>
+
+    <nav th:replace="~{layout :: navbar}"></nav>
+
+    <div class="main-container" style="display: flex; justify-content: center; align-items: center; min-height: 60vh;">
+        <div class="form-card" style="text-align: center;">
+            <i class="fa-solid fa-triangle-exclamation fa-4x" style="color: var(--danger); margin-bottom: 1.5rem;"></i>
+            <h1 style="color: var(--text-main); margin-bottom: 1rem;">Oops! Something went wrong.</h1>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;" th:text="${message}">An unexpected error occurred.</p>
+            <a th:href="@{/}" class="auth-btn" style="text-decoration:none;">Return Home</a>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Registrations')}"></head>
+<body>
+
+    <nav th:replace="~{layout :: navbar}"></nav>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1 class="page-title" th:text="${pageTitle}">Registrations</h1>
+            <a th:href="@{/admin/dashboard}" class="auth-btn" style="text-decoration:none; background-color: var(--text-muted); color: white;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Registration Date</th>
+                    <th>Student Name</th>
+                    <th>Email</th>
+                    <th>Event</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="reg : ${registrations}">
+                    <td th:text="${#temporals.format(reg.registrationDate, 'MMM dd, yyyy HH:mm')}">Date</td>
+                    <td th:text="${reg.studentName}" style="font-weight:500;">Name</td>
+                    <td th:text="${reg.studentEmail}">Email</td>
+                    <td>
+                        <span th:text="${reg.event.title}">Event Title</span>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);" th:text="${#temporals.format(reg.event.eventDate, 'MMM dd, yyyy')}">Date</div>
+                    </td>
+                </tr>
+                <tr th:if="${registrations.empty}">
+                    <td colspan="4" style="text-align:center; padding: 2rem; color: var(--text-muted);">
+                        No registrations found.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Sign Up')}"></head>
+<body>
+    <nav th:replace="~{layout :: navbar}"></nav>
+
+    <main class="container">
+        <div class="auth-card">
+            <h2><i class="fa-solid fa-user-plus"></i> Create Account</h2>
+            <p class="subtitle">Join Smart Campus to register for upcoming events</p>
+
+            <form th:action="@{/signup}" th:object="${user}" method="post">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="name" th:field="*{name}" required placeholder="John Doe">
+                    </div>
+                    <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="text-danger"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" id="email" th:field="*{email}" required placeholder="john@example.com">
+                    </div>
+                    <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-danger"></p>
+                    <p th:if="${error}" th:text="${error}" class="text-danger"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="password" th:field="*{password}" required placeholder="••••••••">
+                    </div>
+                    <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-danger"></p>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    Create Account
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Already have an account? <a th:href="@{/login}">Login</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
