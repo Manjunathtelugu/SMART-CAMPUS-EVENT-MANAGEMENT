@@ -99,7 +99,9 @@ public class StudentController {
             
             // Check if already registered
             if (registrationRepository.existsByStudentEmailAndEventId(user.getEmail(), event.getId())) {
-                return ResponseEntity.ok("You are already registered for this event.");
+                String formattedDate = event.getEventDate() != null ? event.getEventDate().format(DateTimeFormatter.ofPattern("MMM dd, yyyy")) : "TBD";
+                emailService.sendRegistrationConfirmationAsync(user.getEmail(), user.getName(), event.getTitle(), formattedDate);
+                return ResponseEntity.ok("You are already registered. A confirmation email has been queued again.");
             }
 
             Registration registration = new Registration();
