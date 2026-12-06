@@ -99,17 +99,7 @@ public class StudentController {
             
             // Check if already registered
             if (registrationRepository.existsByStudentEmailAndEventId(user.getEmail(), event.getId())) {
-                String formattedDate = event.getEventDate() != null ? event.getEventDate().format(DateTimeFormatter.ofPattern("MMM dd, yyyy")) : "TBD";
-                boolean emailSent = emailService.sendRegistrationConfirmation(
-                    user.getEmail(),
-                    user.getName(),
-                    event.getTitle(),
-                    formattedDate
-                );
-                if (emailSent) {
-                    return ResponseEntity.ok("You are already registered. Confirmation email sent again.");
-                }
-                return ResponseEntity.ok("You are already registered, but the confirmation email could not be sent. Check the app's SMTP settings.");
+                return ResponseEntity.ok("You are already registered for this event.");
             }
 
             Registration registration = new Registration();
@@ -119,21 +109,12 @@ public class StudentController {
             
             registrationRepository.save(registration);
             
-            // Send the student confirmation and report whether SMTP accepted it.
             String formattedDate = event.getEventDate() != null ? event.getEventDate().format(DateTimeFormatter.ofPattern("MMM dd, yyyy")) : "TBD";
-            boolean emailSent = emailService.sendRegistrationConfirmation(
-                user.getEmail(),
-                user.getName(),
-                event.getTitle(),
-                formattedDate
-            );
-
-            if (emailSent) {
-                return ResponseEntity.ok("Registration successful! Confirmation email sent.");
-            }
-            return ResponseEntity.ok("Registration saved, but the confirmation email could not be sent. Check the app's SMTP settings.");
+            emailService.sendRegistrationConfirmationAsync(user.getEmail(), user.getName(), event.getTitle(), formattedDate);
+            return ResponseEntity.ok("Registration successful!");
         } else {
             return ResponseEntity.badRequest().body("Event not found");
         }
     }
+
 }

@@ -7,6 +7,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.scheduling.annotation.Async;
 
 @Service
 public class EmailService {
@@ -60,5 +61,10 @@ public class EmailService {
         }
 
         return true;
+    }
+
+    @Async
+    public void sendRegistrationConfirmationAsync(String toEmail, String studentName, String eventTitle, String eventDate) {
+        sendRegistrationConfirmation(toEmail, studentName, eventTitle, eventDate);
     }
 }
